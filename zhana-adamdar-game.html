@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Жаңа Адамдар — Игра</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700;900&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --purple: #6B21E8;
+    --purple-light: #9B5CF6;
+    --purple-dark: #3B0A8F;
+    --purple-glow: #7C3AED;
+    --yellow: #F5C518;
+    --yellow-light: #FFE066;
+    --yellow-dark: #C49A00;
+    --bg: #0D0A1A;
+    --bg2: #130E2A;
+    --bg3: #1C1535;
+    --text: #F0ECF8;
+    --text-muted: #9B8EC4;
+    --border: rgba(107,33,232,0.3);
+    --card-bg: rgba(28,21,53,0.95);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 50% at 20% 20%, rgba(107,33,232,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(245,197,24,0.08) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .screen { display: none; position: relative; z-index: 1; }
+  .screen.active { display: block; }
+
+  /* ─── SETUP SCREEN ─── */
+  #setup {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+
+  .logo {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--yellow) 0%, var(--purple-light) 60%, var(--yellow-light) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-align: center;
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+
+  .logo-sub {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(10px, 1.5vw, 14px);
+    color: var(--text-muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .setup-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 40px;
+    width: 100%;
+    max-width: 560px;
+    box-shadow: 0 0 60px rgba(107,33,232,0.2), inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+
+  .setup-card h2 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 18px;
+    color: var(--yellow);
+    margin-bottom: 24px;
+  }
+
+  .input-group {
+    margin-bottom: 20px;
+  }
+
+  .input-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .input-group input {
+    width: 100%;
+    background: rgba(107,33,232,0.1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .input-group input:focus {
+    border-color: var(--purple-light);
+    box-shadow: 0 0 0 3px rgba(107,33,232,0.2);
+  }
+
+  .input-group input::placeholder { color: var(--text-muted); }
+
+  #playerNamesContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .player-name-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .player-num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 12px;
+    color: var(--yellow);
+    min-width: 28px;
+  }
+
+  .player-name-row input {
+    flex: 1;
+    background: rgba(107,33,232,0.1);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .player-name-row input:focus { border-color: var(--purple-light); }
+  .player-name-row input::placeholder { color: var(--text-muted); }
+
+  .btn {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 28px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--purple) 0%, var(--purple-light) 100%);
+    color: white;
+    width: 100%;
+    box-shadow: 0 4px 20px rgba(107,33,232,0.4);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(107,33,232,0.5);
+  }
+
+  .btn-yellow {
+    background: linear-gradient(135deg, var(--yellow-dark) 0%, var(--yellow) 100%);
+    color: #0D0A1A;
+    box-shadow: 0 4px 20px rgba(245,197,24,0.3);
+  }
+
+  .btn-yellow:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(245,197,24,0.4);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+
+  .btn-ghost:hover { border-color: var(--purple-light); color: var(--text); }
+
+  .btn-sm { padding: 8px 16px; font-size: 11px; border-radius: 8px; }
+
+  /* ─── HOST SCREEN ─── */
+  #host {
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  .host-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .host-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 20px;
+    color: var(--yellow);
+  }
+
+  .round-badge {
+    background: linear-gradient(135deg, var(--purple) 0%, var(--purple-light) 100%);
+    padding: 8px 20px;
+    border-radius: 100px;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .host-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 768px) {
+    .host-grid { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 4px 30px rgba(0,0,0,0.3);
+  }
+
+  .panel-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-title::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--yellow);
+  }
+
+  /* Timer */
+  .timer-display {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(48px, 8vw, 80px);
+    font-weight: 900;
+    text-align: center;
+    color: var(--yellow);
+    text-shadow: 0 0 30px rgba(245,197,24,0.5);
+    margin: 12px 0;
+    letter-spacing: -2px;
+    transition: color 0.3s;
+  }
+
+  .timer-display.warning { color: #FF6B35; text-shadow: 0 0 30px rgba(255,107,53,0.5); }
+  .timer-display.danger { color: #FF3B3B; animation: pulse 0.5s infinite alternate; }
+
+  @keyframes pulse { from { opacity: 1; } to { opacity: 0.6; } }
+
+  .timer-controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .timer-presets {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 12px;
+  }
+
+  .preset-btn {
+    background: rgba(107,33,232,0.2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .preset-btn:hover { background: rgba(107,33,232,0.4); color: var(--yellow); border-color: var(--yellow); }
+
+  .custom-time {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .custom-time input {
+    flex: 1;
+    background: rgba(107,33,232,0.1);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px;
+    color: var(--yellow);
+    text-align: center;
+    outline: none;
+  }
+
+  /* Players */
+  .players-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .player-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(107,33,232,0.08);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    transition: all 0.2s;
+  }
+
+  .player-row.eliminated {
+    opacity: 0.4;
+    border-color: rgba(255,59,59,0.3);
+    background: rgba(255,59,59,0.05);
+  }
+
+  .player-row.eliminated .player-status-badge {
+    background: rgba(255,59,59,0.2);
+    color: #FF3B3B;
+    border-color: rgba(255,59,59,0.4);
+  }
+
+  .player-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--purple) 0%, var(--purple-light) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .player-name { flex: 1; font-weight: 700; font-size: 14px; }
+
+  .player-status-badge {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 6px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border: 1px solid;
+  }
+
+  .status-idzhivenets { background: rgba(255,107,53,0.15); color: #FF6B35; border-color: rgba(255,107,53,0.4); }
+  .status-storonnik { background: rgba(155,92,246,0.15); color: var(--purple-light); border-color: rgba(155,92,246,0.4); }
+  .status-activist { background: rgba(245,197,24,0.15); color: var(--yellow); border-color: rgba(245,197,24,0.4); }
+
+  .player-actions { display: flex; gap: 6px; }
+
+  .icon-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.2s;
+  }
+
+  .icon-btn:hover { border-color: var(--yellow); color: var(--yellow); }
+  .icon-btn.danger:hover { border-color: #FF3B3B; color: #FF3B3B; }
+
+  /* Cards section */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .card-slot {
+    background: rgba(107,33,232,0.08);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .card-slot:hover { border-color: var(--purple-light); background: rgba(107,33,232,0.15); }
+  .card-slot.revealed { border-color: var(--yellow); background: rgba(245,197,24,0.05); }
+
+  .card-slot-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .card-slot-value {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  .card-slot.hidden .card-slot-value {
+    color: var(--text-muted);
+    font-style: italic;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+  }
+
+  /* Threats & Catastrophe */
+  .threat-card {
+    background: linear-gradient(135deg, rgba(255,59,59,0.1) 0%, rgba(107,33,232,0.1) 100%);
+    border: 1px solid rgba(255,59,59,0.3);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 10px;
+  }
+
+  .threat-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    color: #FF6B35;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .threat-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+
+  .catastrophe-card {
+    background: linear-gradient(135deg, rgba(245,197,24,0.08) 0%, rgba(107,33,232,0.08) 100%);
+    border: 1px solid rgba(245,197,24,0.3);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  .catastrophe-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px;
+    color: var(--yellow);
+    margin-bottom: 8px;
+  }
+
+  /* Voting */
+  .voting-section { }
+
+  .vote-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .vote-name { flex: 1; font-size: 14px; }
+
+  .vote-count {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 18px;
+    color: var(--yellow);
+    min-width: 30px;
+    text-align: center;
+  }
+
+  .vote-btns { display: flex; gap: 4px; }
+
+  .vote-btn {
+    background: rgba(107,33,232,0.2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 14px;
+    cursor: pointer;
+    color: var(--text);
+    transition: all 0.2s;
+  }
+
+  .vote-btn:hover { background: rgba(107,33,232,0.4); }
+  .vote-btn.plus:hover { border-color: var(--yellow); }
+  .vote-btn.minus:hover { border-color: #FF3B3B; }
+
+  /* Link generation */
+  .link-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    background: rgba(107,33,232,0.1);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+  }
+
+  .link-name { font-weight: 700; font-size: 13px; min-width: 100px; }
+
+  .link-url {
+    flex: 1;
+    font-size: 11px;
+    color: var(--text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: monospace;
+  }
+
+  .copy-btn {
+    background: var(--purple);
+    border: none;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .copy-btn:hover { background: var(--purple-light); }
+  .copy-btn.copied { background: #22C55E; }
+
+  /* Stage indicator */
+  .stage-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .stage-tab {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 10px;
+    padding: 6px 14px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    color: var(--text-muted);
+    background: transparent;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+
+  .stage-tab.active {
+    background: linear-gradient(135deg, var(--purple) 0%, var(--purple-light) 100%);
+    border-color: transparent;
+    color: white;
+  }
+
+  /* Player card view modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 32px;
+    max-width: 500px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 0 80px rgba(107,33,232,0.4);
+    position: relative;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: rgba(107,33,232,0.2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 16px;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.2s;
+  }
+
+  .modal-close:hover { color: var(--text); border-color: var(--purple-light); }
+
+  .modal-player-name {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 22px;
+    color: var(--yellow);
+    margin-bottom: 4px;
+  }
+
+  .modal-cards { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+
+  .modal-card {
+    background: rgba(107,33,232,0.1);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+  }
+
+  .modal-card-type {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .modal-card-value {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  .modal-card-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+
+  .modal-card.status-card { border-color: rgba(245,197,24,0.3); }
+  .modal-card.action-card { border-color: rgba(107,33,232,0.5); }
+  .modal-card.opp-card { border-color: rgba(34,197,94,0.3); }
+
+  /* ─── PLAYER SCREEN ─── */
+  #playerView {
+    min-height: 100vh;
+    padding: 24px 20px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .player-header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .player-hero-name {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--yellow);
+    margin-bottom: 4px;
+  }
+
+  .player-hero-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .cards-stack { display: flex; flex-direction: column; gap: 14px; }
+
+  .player-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s;
+  }
+
+  .player-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--purple) 0%, var(--yellow) 100%);
+  }
+
+  .player-card-type {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .player-card-value {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  .player-card-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .player-card.status-highlight { border-color: var(--yellow); }
+  .player-card.action-highlight { border-color: var(--purple-light); }
+  .player-card.opp-highlight { border-color: #22C55E; }
+  .player-card.opp-highlight::before { background: linear-gradient(90deg, #22C55E, var(--purple)); }
+
+  .round-unlock {
+    display: inline-block;
+    background: rgba(107,33,232,0.2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+
+  .unlocked-now {
+    background: rgba(245,197,24,0.15);
+    border-color: rgba(245,197,24,0.4);
+    color: var(--yellow);
+  }
+
+  .logo-small {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 40px;
+    letter-spacing: 3px;
+    opacity: 0.5;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--purple); border-radius: 3px; }
+
+  /* Animations */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .animate-in { animation: fadeIn 0.4s ease forwards; }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 16px 0;
+  }
+
+  .info-text {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    background: rgba(107,33,232,0.08);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 16px;
+  }
+
+  .full-span { grid-column: 1 / -1; }
+
+  .section-header {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 16px;
+    color: var(--yellow);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ SETUP SCREEN ═══ -->
+<div id="setup" class="screen active">
+  <div class="logo">ЖАҢА АДАМДАР</div>
+  <div class="logo-sub">Идеологическая игра</div>
+
+  <div class="setup-card animate-in">
+    <h2>⚡ Начало игры</h2>
+
+    <div class="input-group">
+      <label>Количество игроков</label>
+      <input type="number" id="playerCount" min="4" max="15" value="6" placeholder="4–15">
+    </div>
+
+    <div class="input-group">
+      <label>Имена участников</label>
+      <div id="playerNamesContainer"></div>
+    </div>
+
+    <button class="btn btn-primary" onclick="startGame()">Раздать карты и начать →</button>
+  </div>
+</div>
+
+<!-- ═══ HOST SCREEN ═══ -->
+<div id="host" class="screen">
+  <div class="host-header">
+    <div class="host-title">🎮 Панель ведущего</div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <div class="round-badge" id="roundBadge">Этап 1 · Раунд 1</div>
+      <button class="btn btn-ghost btn-sm" onclick="nextRound()">Следующий раунд →</button>
+    </div>
+  </div>
+
+  <div class="stage-tabs">
+    <button class="stage-tab active" onclick="setStage('game')" id="tab-game">Игра</button>
+    <button class="stage-tab" onclick="setStage('links')" id="tab-links">Ссылки игроков</button>
+    <button class="stage-tab" onclick="setStage('voting')" id="tab-voting">Голосование</button>
+    <button class="stage-tab" onclick="setStage('cards')" id="tab-cards">Карты игрока</button>
+  </div>
+
+  <!-- GAME TAB -->
+  <div id="stage-game" class="host-grid">
+    <!-- Timer -->
+    <div class="panel">
+      <div class="panel-title">Таймер</div>
+      <div class="timer-display" id="timerDisplay">01:00</div>
+      <div class="timer-presets">
+        <button class="preset-btn" onclick="setTimer(60)">1 мин</button>
+        <button class="preset-btn" onclick="setTimer(120)">2 мин</button>
+        <button class="preset-btn" onclick="setTimer(180)">3 мин</button>
+        <button class="preset-btn" onclick="setTimer(300)">5 мин</button>
+      </div>
+      <div class="custom-time">
+        <input type="number" id="customMinutes" placeholder="мин" min="0" max="60" style="max-width:80px;">
+        <input type="number" id="customSeconds" placeholder="сек" min="0" max="59" style="max-width:80px;">
+        <button class="btn btn-ghost btn-sm" onclick="setCustomTimer()">Установить</button>
+      </div>
+      <div class="timer-controls">
+        <button class="btn btn-primary btn-sm" onclick="startTimer()">▶ Старт</button>
+        <button class="btn btn-ghost btn-sm" onclick="pauseTimer()">⏸ Пауза</button>
+        <button class="btn btn-ghost btn-sm" onclick="resetTimer()">↺ Сброс</button>
+      </div>
+    </div>
+
+    <!-- Catastrophe -->
+    <div class="panel">
+      <div class="panel-title">Катастрофа и Угроза</div>
+      <div class="catastrophe-card" id="catastropheDisplay">
+        <div class="catastrophe-title" id="catTitle">—</div>
+        <div class="threat-desc" id="catDesc">Нажмите кнопку чтобы открыть карту катастрофы</div>
+      </div>
+      <button class="btn btn-yellow btn-sm" onclick="drawCatastrophe()" style="width:100%;margin-bottom:10px;">🎲 Случайная катастрофа</button>
+      <div id="threatDisplay"></div>
+      <button class="btn btn-ghost btn-sm" onclick="drawThreat()" style="width:100%;margin-top:8px;">⚠️ Открыть угрозу</button>
+    </div>
+
+    <!-- Players -->
+    <div class="panel full-span">
+      <div class="panel-title">Игроки</div>
+      <div class="players-list" id="playersList"></div>
+    </div>
+  </div>
+
+  <!-- LINKS TAB -->
+  <div id="stage-links" style="display:none;">
+    <div class="panel">
+      <div class="panel-title">Ссылки для участников</div>
+      <div class="info-text">
+        Отправьте каждому игроку его ссылку. Открыв её, участник увидит только свои карты.
+        Карты Биологии, Особенности, Факта и Действия открываются по раундам.
+      </div>
+      <div id="linksContainer"></div>
+    </div>
+  </div>
+
+  <!-- VOTING TAB -->
+  <div id="stage-voting" style="display:none;">
+    <div class="panel">
+      <div class="panel-title">Голосование за изгнание</div>
+      <div class="info-text">Добавляйте голоса. Игрок с наибольшим числом голосов изгоняется.</div>
+      <div id="votingList"></div>
+      <div class="divider"></div>
+      <button class="btn btn-primary" onclick="resolveVoting()" style="width:100%;">Завершить голосование</button>
+    </div>
+  </div>
+
+  <!-- CARDS TAB -->
+  <div id="stage-cards" style="display:none;">
+    <div class="panel">
+      <div class="panel-title">Просмотр карт игрока</div>
+      <div class="info-text">Выберите игрока чтобы показать ему его карты на этом экране (разверните ноутбук).</div>
+      <div id="cardSelectList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PLAYER VIEW (from link) ═══ -->
+<div id="playerView" class="screen">
+  <div class="player-header">
+    <div style="font-family:'Unbounded',sans-serif;font-size:11px;color:var(--text-muted);letter-spacing:3px;margin-bottom:12px;">ЖАҢА АДАМДАР</div>
+    <div class="player-hero-name" id="pvName"></div>
+    <div class="player-hero-sub">Твои карты</div>
+  </div>
+  <div class="cards-stack" id="pvCards"></div>
+  <div class="logo-small">ЖАҢА АДАМДАР · ИДЕОЛОГИЧЕСКАЯ ИГРА</div>
+</div>
+
+<!-- ═══ MODAL — Player Cards ═══ -->
+<div class="modal-overlay" id="playerModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-player-name" id="modalPlayerName"></div>
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:4px;" id="modalPlayerStatus"></div>
+    <div class="modal-cards" id="modalCards"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+// DATA
+// ══════════════════════════════════════
+
+const PROFESSIONS = [
+  "Аким","Депутат","Хирург","Участковый","Продавец магазина","Таксист","Бизнесмен",
+  "Офисный работник","Механик","Безработный","Бармен","Фитнес тренер","Военный офицер",
+  "Хозяйка приюта для животных","Судебный адвокат","Директор школы","Фермер",
+  "IT-специалист","Полицейский","Архитектор","Психотерапевт","Куратор Музея",
+  "Адвокат по разводам","Браконьер","Сантехник","Волонтер","Оператор Beeline",
+  "Финансовый посредник","Независимый журналист","Воспитатель детского сада",
+  "Робототехник","Профессиональный видеограф","Тамада","Преподаватель в школе",
+  "Строитель","Директор логистической компании","Стоматолог"
+];
+
+const BIOLOGY = [
+  "Мужчина, 18 лет","Мужчина, 20 лет","Мужчина, 22 лет","Мужчина, 24 года",
+  "Мужчина, 26 лет","Мужчина, 28 лет","Мужчина, 30 лет","Мужчина, 33 года",
+  "Мужчина, 35 лет","Мужчина, 37 лет","Мужчина, 39 лет","Мужчина, 41 год",
+  "Женщина, 18 лет","Женщина, 20 лет","Женщина, 22 лет","Женщина, 24 года",
+  "Женщина, 26 лет","Женщина, 28 лет","Женщина, 30 лет","Женщина, 33 года",
+  "Женщина, 35 лет","Женщина, 37 лет","Женщина, 39 лет","Женщина, 41 год",
+  "Мужчина, 25 лет","Мужчина, 29 лет","Мужчина, 34 года","Женщина, 21 год",
+  "Женщина, 25 лет","Женщина, 34 года","Женщина, 38 лет"
+];
+
+const FEATURES = [
+  "Постоянно берёт на себя ответственность за всё подряд, не зная справится или нет",
+  "Часто вмешивается в проблемы, даже если они его не касаются",
+  "Всегда старается принимать решения честно, но полагается лишь на своё субъективное мнение",
+  "Осуждает коррупцию и ложь, но при трудностях сам прибегает к взяткам",
+  "Умеет влиять на людей, хотя не всегда берёт ответственность за последствия",
+  "Может договориться между спорящими, но его решения устраивают только часть сторон",
+  "В напряжённых ситуациях старается не паниковать и держаться спокойно",
+  "Зацикливается на деталях ради идеала — срывает дедлайны и часто опаздывает",
+  "Предпочитает действия вместо долгих обсуждений — это приводит к необдуманным решениям",
+  "Работает в команде, но думает что сам ни с чем не справится",
+  "Думает на несколько шагов вперёд, но часто ошибается",
+  "Готов работать дольше и больше других, но это часто приводит к выгоранию",
+  "Говорит то, что думает, не задумываясь как это прозвучит для других",
+  "Сильное чувство справедливости, но он тормоз",
+  "Трудолюбив, но когда что-то не получается — выходит из себя",
+  "Общительный и легко заводит знакомства, но пользуется людьми ради выгоды",
+  "Умный и начитанный, но часто искажает правду и преувеличивает",
+  "Ставит личную выгоду выше общих интересов",
+  "Часто вступает в споры и тяжело идёт на компромисс",
+  "Берётся за большинство задач, но редко доводит до конца",
+  "Предпочитает наблюдать со стороны и распускать сплетни, а не действовать",
+  "Часто молчит, даже если видит несправедливость",
+  "Душа компании, но склонен перекладывать ответственность при проблемах",
+  "Легко поддаётся давлению и любит жаловаться",
+  "Часто принимает необдуманные и импульсивные решения",
+  "Подозревает и не доверяет другим, предпочитает работать один",
+  "Вполне ответственный и надёжный, но гордость мешает признавать ошибки",
+  "Склонен оправдывать плохие поступки, веря в свои идеалы",
+  "Пессимист — критикует всех вокруг, всегда ждёт негативный исход",
+  "Сильно переживает в личном общении — говорит обо всём и не замолкает"
+];
+
+const FACTS = [
+  "Спас человека во время паводков","Защитил девушку от насильника",
+  "Часто жертвует деньги на благотворительность","Помог раскрыть преступление",
+  "Увлекается нетрадиционной медициной","Часто засиживается в компьютерном клубе",
+  "Занимается медитацией и йогой","Приверженец здорового образа жизни",
+  "Состоит в чатах где обсуждают шизо-теории и заговоры",
+  "Продал почку для закрытия своих долгов",
+  "Владеет 5 языками и много путешествует","Состоял в секте",
+  "Не имеет никакого образования","Поборол наркотическую зависимость",
+  "Имеет игровую зависимость","Алкоголик",
+  "Участвует в волонтёрских мероприятиях","Один из разработчиков Kaspi",
+  "Верит в существование инопланетян и всякую мистику",
+  "Был судим за правонарушения","Был наблюдателем на референдуме",
+  "Очень хорошо разбирается в истории Казахстана","Воровал печеньки на работе",
+  "Занимается организацией разных мероприятий","Купил диплом в университете",
+  "Перепродавал билеты на матч Реал-Кайрат","Старший ребёнок в многодетной семье",
+  "Сдаёт кровь раз в год за вознаграждение","Известный блогер в TikTok",
+  "Всегда оставляет отзывы в такси, 2ГИС и т.д."
+];
+
+const ACTIONS = [
+  {name:"Запуск строительства детского дома", desc:"Социальный проект для детей, оставшихся без попечения."},
+  {name:"Запустить строительство реабилитационного центра", desc:"Центр помощи людям в трудной жизненной ситуации."},
+  {name:"Построить 10 общественных объектов", desc:"Масштабная программа благоустройства города."},
+  {name:"Открыть центр психологической помощи", desc:"Система поддержки ментального здоровья граждан."},
+  {name:"Создать приют для жертв насилия", desc:"Сеть безопасных центров и социальная поддержка."},
+  {name:"Построить общественное пространство для молодёжи", desc:"Центр молодёжных инициатив и проектов."},
+  {name:"Создать образовательную платформу", desc:"Цифровой ресурс для обучения и развития."},
+  {name:"Открыть центр профориентации", desc:"Система развития карьеры для молодёжи."},
+  {name:"Взять интервью у известного психолога", desc:"Публичная дискуссия о важных социальных вопросах."},
+  {name:"Сделать документальный фильм о проблеме", desc:"Широкий общественный резонанс через кино."},
+  {name:"Создать документальный сериал о реальных кейсах", desc:"Глубокое погружение в истории реальных людей."},
+  {name:"Запустить масштабный социальный челлендж", desc:"Вирусная акция для привлечения внимания к теме."},
+  {name:"Организовать публичные дебаты", desc:"Важная площадка общественного диалога."},
+  {name:"Провести серию открытых лекций", desc:"Просветительская кампания с широкой аудиторией."},
+  {name:"Запустить просветительский YouTube-проект", desc:"Популярный источник знаний о важных темах."},
+  {name:"Провести масштабный общественный опрос", desc:"Результаты влияют на реальные решения."},
+  {name:"Разработать новую образовательную программу", desc:"Основа масштабной реформы образования."},
+  {name:"Запустить проект по переобучению взрослых", desc:"Помощь людям в смене профессии."},
+  {name:"Запустить кампанию против нормализации насилия", desc:"Изменение общественного отношения к проблеме."},
+  {name:"Разработать новый законопроект", desc:"Важная реформа через законодательный механизм."},
+  {name:"Запустить массовое общественное движение", desc:"Гражданская инициатива охватывает всю страну."},
+  {name:"Создать культуру нулевой терпимости", desc:"Новая общественная норма против насилия и безответственности."},
+  {name:"Внести изменения в действующее законодательство", desc:"Системные улучшения через правовые механизмы."},
+  {name:"Внедрить прозрачную систему распределения средств", desc:"Снижение коррупционных рисков через открытость."},
+  {name:"Создать общественный контроль расходов", desc:"Мощный инструмент гражданского влияния."}
+];
+
+const OPPORTUNITIES = [
+  {name:"ОБМЕН", desc:"Поменяйся открытыми картами Фактов с любым игроком"},
+  {name:"ОБМЕН", desc:"Поменяйся открытыми картами Особенности с любым игроком"},
+  {name:"ОБМЕН", desc:"Поменяйся открытыми картами Действий с любым игроком"},
+  {name:"НОВЫЕ УСЛОВИЯ", desc:"Выбери тип карт который должны открыть все в этом раунде"},
+  {name:"ЛИДЕР", desc:"Твой голос считается за два в этом голосовании"},
+  {name:"ЛЖЕЦ", desc:"Голос выбранного тобой игрока не учитывается в этом голосовании"},
+  {name:"АДАЛ АЗАМАТ", desc:"Повысь свой статус на уровень выше"},
+  {name:"АДАПТАЦИЯ", desc:"Повтори эффект последней сыгранной карты возможности"},
+  {name:"ОТМЕНА", desc:"Отмени эффект последней сыгранной карты возможности"},
+  {name:"ВТОРОЕ ВЫСШЕЕ", desc:"Получи ещё одну профессию. В финале можно использовать только одну из них"},
+  {name:"НОВЫЕ ПРАВИЛА", desc:"Все должны проголосовать заново и поменять свои голоса"},
+  {name:"ОБУЧЕНИЕ", desc:"Твой статус становится равным статусу выбранного игрока"},
+  {name:"ДРУЗЬЯ", desc:"Выбранный игрок не голосует против тебя до конца игры"},
+  {name:"ПУТАНИЦА", desc:"Собери все открытые карты Фактов, перемешай и перераздай"},
+  {name:"ВТОРАЯ ЖИЗНЬ", desc:"Ты можешь сменить одну карту угрозы на новую из колоды"},
+  {name:"ПЛАН Б", desc:"У тебя есть все ответы для вопросов в Яме"},
+  {name:"ЧЕСТНЫЙ", desc:"Возьми 2 карты Фактов из колоды: одну оставь себе, другую отдай любому игроку"}
+];
+
+const CATASTROPHES = [
+  {name:"Легализованное насилие", desc:"Насилие существует везде и повсеместно. Общество возвело его в норму. Нужно восстановить разрушенные институты, чтобы во главе общественных ценностей стоял Закон и Порядок."},
+  {name:"Общество иждивенцев", desc:"Взрослые люди отказываются отвечать за себя и свои решения, постоянно перекладывая ответственность. В стране хаос и беспорядки. Нужно избавиться от иждивенчества и сменить культуру."},
+  {name:"Финансовое самоубийство", desc:"Контроль над закредитованностью населения исчез. Люди массово берут кредиты. Жизнь в долгах стала осознанным выбором. Нужно урегулировать ситуацию и научить людей финансовой грамотности."},
+  {name:"Эпидемия вандализма", desc:"Люди отделили себя от государства и считают что им всё должны. Разрушение общего пространства становится нормой поведения. Нужно вернуть и укрепить ответственность за общее пространство."},
+  {name:"Хроническая просрочка мышления", desc:"Общество потеряло чувство уважения друг к другу. Нужно избавиться от просроченного мышления, внедряя новые ценности и показав важность уважительных взаимоотношений."},
+  {name:"Деградация публичного поведения", desc:"Мат, плевки и агрессия больше никого не удивляют и никем не пресекаются. Масштаб таких инцидентов всё увеличивается. Нужно найти и решить причину деградации."}
+];
+
+const THREATS = [
+  {name:"Землетрясение", desc:"Землетрясение в южных регионах застало всех врасплох. Трудности с обеспечением помощи. Нужно быстро скооперироваться и организовать локальные места для сбора гуманитарной помощи."},
+  {name:"Дезинформация", desc:"Люди из-за границы добиваются новой волны незаконных митингов с помощью манипуляции мнением общества. Нужно сплотить народ и укрепить гражданское сознание."},
+  {name:"Апатия общества", desc:"Осознавая масштаб кризиса, люди впали в апатию. Жизнь страны стоит на месте. Нужно вернуть веру людей с помощью акций и мероприятий и придать жизни новые смыслы."},
+  {name:"Самозванцы", desc:"Появилась группа лиц, присваивающих ваши заслуги и выступающих от вашего лица. Нужно раскрыть лжецов и вернуть веру общества."}
+];
+
+const STATUSES = [
+  {name:"Иждивенец", cls:"status-idzhivenets", desc:"Ты человек со старым мировоззрением, не готов к глобальным переменам."},
+  {name:"Сторонник", cls:"status-storonnik", desc:"Ты пока не полностью сменил своё мышление, но на пути к этому."},
+  {name:"Активист", cls:"status-activist", desc:"Ты Жаңа Адам — сменил своё мышление, самостоятельный и ответственный."}
+];
+
+// ══════════════════════════════════════
+// STATE
+// ══════════════════════════════════════
+
+let state = {
+  players: [],
+  currentRound: 1,
+  currentStage: 1,
+  catastrophe: null,
+  activeThreats: [],
+  timerInterval: null,
+  timerSeconds: 60,
+  timerRunning: false,
+  votes: {}
+};
+
+// ══════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function pickRandom(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function pickRandomUnique(arr, used) {
+  const available = arr.filter(x => !used.includes(JSON.stringify(x)));
+  return pickRandom(available.length > 0 ? available : arr);
+}
+
+function encodePlayerData(player) {
+  return btoa(encodeURIComponent(JSON.stringify(player)));
+}
+
+function decodePlayerData(str) {
+  try { return JSON.parse(decodeURIComponent(atob(str))); } catch(e) { return null; }
+}
+
+// ══════════════════════════════════════
+// SETUP
+// ══════════════════════════════════════
+
+document.getElementById('playerCount').addEventListener('input', renderNameInputs);
+
+function renderNameInputs() {
+  const count = parseInt(document.getElementById('playerCount').value) || 6;
+  const container = document.getElementById('playerNamesContainer');
+  const existing = [...container.querySelectorAll('input')].map(i => i.value);
+  container.innerHTML = '';
+  for (let i = 0; i < count; i++) {
+    container.innerHTML += `
+      <div class="player-name-row">
+        <span class="player-num">${i+1}.</span>
+        <input type="text" placeholder="Имя игрока ${i+1}" value="${existing[i] || ''}">
+      </div>`;
+  }
+}
+
+renderNameInputs();
+
+function startGame() {
+  const count = parseInt(document.getElementById('playerCount').value) || 6;
+  const nameInputs = document.querySelectorAll('#playerNamesContainer input');
+  const names = [...nameInputs].map((inp, i) => inp.value.trim() || `Игрок ${i+1}`);
+
+  // Assign statuses: roughly 2/3 иждивенец, 1/3 сторонник, 0 активист
+  const statusPool = [];
+  for (let i = 0; i < count; i++) {
+    statusPool.push(i < Math.ceil(count * 0.65) ? 0 : 1);
+  }
+  const shuffledStatuses = shuffle(statusPool);
+
+  // Shuffle card pools
+  const profPool = shuffle(PROFESSIONS);
+  const bioPool = shuffle(BIOLOGY);
+  const featPool = shuffle(FEATURES);
+  const factPool = shuffle(FACTS);
+  const actionPool = shuffle(ACTIONS);
+  const oppPool = shuffle(OPPORTUNITIES);
+
+  state.players = names.map((name, i) => ({
+    id: i,
+    name,
+    eliminated: false,
+    statusIndex: shuffledStatuses[i],
+    profession: profPool[i % profPool.length],
+    biology: bioPool[i % bioPool.length],
+    feature: featPool[i % featPool.length],
+    fact: factPool[i % factPool.length],
+    action: actionPool[i % actionPool.length],
+    opportunity: oppPool[i % oppPool.length],
+  }));
+
+  state.votes = {};
+  state.players.forEach(p => state.votes[p.id] = 0);
+  state.currentRound = 1;
+  state.currentStage = 1;
+  state.catastrophe = null;
+  state.activeThreats = [];
+
+  showScreen('host');
+  renderAll();
+}
+
+// ══════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════
+
+function renderAll() {
+  renderPlayers();
+  renderVoting();
+  renderLinks();
+  renderCardSelect();
+  updateRoundBadge();
+}
+
+function renderPlayers() {
+  const container = document.getElementById('playersList');
+  container.innerHTML = state.players.map(p => {
+    const st = STATUSES[p.statusIndex];
+    return `<div class="player-row ${p.eliminated ? 'eliminated' : ''}">
+      <div class="player-avatar">${p.name[0].toUpperCase()}</div>
+      <div class="player-name">${p.name} ${p.eliminated ? '💀' : ''}</div>
+      <span class="player-status-badge ${st.cls}">${st.name}</span>
+      <div class="player-actions">
+        ${!p.eliminated ? `
+          <button class="icon-btn" onclick="promoteStatus(${p.id})" title="Повысить статус">↑</button>
+          <button class="icon-btn" onclick="demoteStatus(${p.id})" title="Понизить статус">↓</button>
+          <button class="icon-btn danger" onclick="eliminatePlayer(${p.id})" title="Изгнать">✕</button>
+        ` : `<button class="icon-btn" onclick="restorePlayer(${p.id})" title="Вернуть">↩</button>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderVoting() {
+  const container = document.getElementById('votingList');
+  const active = state.players.filter(p => !p.eliminated);
+  container.innerHTML = active.map(p => `
+    <div class="vote-row">
+      <div class="vote-name">${p.name}</div>
+      <div class="vote-count">${state.votes[p.id] || 0}</div>
+      <div class="vote-btns">
+        <button class="vote-btn plus" onclick="addVote(${p.id},1)">+</button>
+        <button class="vote-btn minus" onclick="addVote(${p.id},-1)">−</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderLinks() {
+  const container = document.getElementById('linksContainer');
+  container.innerHTML = state.players.map(p => {
+    const data = encodePlayerData(p);
+    const url = `${window.location.href.split('?')[0]}?player=${data}`;
+    return `<div class="link-row">
+      <div class="link-name">${p.name}</div>
+      <div class="link-url">${url}</div>
+      <button class="copy-btn" onclick="copyLink(this, '${url}')">Копировать</button>
+    </div>`;
+  }).join('');
+}
+
+function renderCardSelect() {
+  const container = document.getElementById('cardSelectList');
+  container.innerHTML = state.players.map(p => `
+    <div class="player-row" style="cursor:pointer;" onclick="openPlayerModal(${p.id})">
+      <div class="player-avatar">${p.name[0].toUpperCase()}</div>
+      <div class="player-name">${p.name}</div>
+      <span class="player-status-badge ${STATUSES[p.statusIndex].cls}">${STATUSES[p.statusIndex].name}</span>
+      <button class="icon-btn">Карты →</button>
+    </div>
+  `).join('');
+}
+
+function updateRoundBadge() {
+  document.getElementById('roundBadge').textContent = `Этап ${state.currentStage} · Раунд ${state.currentRound}`;
+}
+
+// ══════════════════════════════════════
+// GAME ACTIONS
+// ══════════════════════════════════════
+
+function promoteStatus(id) {
+  const p = state.players.find(x => x.id === id);
+  if (p && p.statusIndex < 2) { p.statusIndex++; renderAll(); }
+}
+
+function demoteStatus(id) {
+  const p = state.players.find(x => x.id === id);
+  if (p && p.statusIndex > 0) { p.statusIndex--; renderAll(); }
+}
+
+function eliminatePlayer(id) {
+  const p = state.players.find(x => x.id === id);
+  if (p) {
+    p.eliminated = true;
+    if (p.statusIndex > 0) p.statusIndex--;
+    renderAll();
+  }
+}
+
+function restorePlayer(id) {
+  const p = state.players.find(x => x.id === id);
+  if (p) { p.eliminated = false; renderAll(); }
+}
+
+function addVote(id, delta) {
+  state.votes[id] = Math.max(0, (state.votes[id] || 0) + delta);
+  renderVoting();
+}
+
+function resolveVoting() {
+  const active = state.players.filter(p => !p.eliminated);
+  let maxVotes = 0;
+  let maxPlayer = null;
+  active.forEach(p => {
+    if ((state.votes[p.id] || 0) > maxVotes) {
+      maxVotes = state.votes[p.id];
+      maxPlayer = p;
+    }
+  });
+  if (maxPlayer && maxVotes > 0) {
+    if (confirm(`Изгнать ${maxPlayer.name} (${maxVotes} голосов)?`)) {
+      eliminatePlayer(maxPlayer.id);
+      state.players.forEach(p => state.votes[p.id] = 0);
+      renderVoting();
+    }
+  } else {
+    alert('Нет голосов для подсчёта.');
+  }
+}
+
+function nextRound() {
+  state.currentRound++;
+  if (state.currentRound > 4) {
+    state.currentRound = 1;
+    state.currentStage++;
+  }
+  updateRoundBadge();
+}
+
+function drawCatastrophe() {
+  state.catastrophe = pickRandom(CATASTROPHES);
+  document.getElementById('catTitle').textContent = '⚠️ ' + state.catastrophe.name;
+  document.getElementById('catDesc').textContent = state.catastrophe.desc;
+}
+
+function drawThreat() {
+  const threat = pickRandom(THREATS);
+  state.activeThreats.push(threat);
+  const container = document.getElementById('threatDisplay');
+  container.innerHTML += `<div class="threat-card animate-in">
+    <div class="threat-title">🔥 ${threat.name}</div>
+    <div class="threat-desc">${threat.desc}</div>
+  </div>`;
+}
+
+// ══════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════
+
+function openPlayerModal(id) {
+  const p = state.players.find(x => x.id === id);
+  if (!p) return;
+  const st = STATUSES[p.statusIndex];
+  document.getElementById('modalPlayerName').textContent = p.name;
+  document.getElementById('modalPlayerStatus').textContent = st.name + ' — ' + st.desc;
+
+  const round = state.currentRound;
+  const cardsHTML = `
+    <div class="modal-card">
+      <div class="modal-card-type">Профессия</div>
+      <div class="modal-card-value">${p.profession}</div>
+    </div>
+    ${round >= 2 ? `<div class="modal-card">
+      <div class="modal-card-type">Биология</div>
+      <div class="modal-card-value">${p.biology}</div>
+    </div>` : '<div class="modal-card" style="opacity:0.4"><div class="modal-card-type">Биология</div><div class="modal-card-value" style="color:var(--text-muted);font-family:Nunito">Откроется в раунде 2</div></div>'}
+    ${round >= 3 ? `<div class="modal-card">
+      <div class="modal-card-type">Особенности характера</div>
+      <div class="modal-card-value">${p.feature}</div>
+    </div>` : '<div class="modal-card" style="opacity:0.4"><div class="modal-card-type">Особенности характера</div><div class="modal-card-value" style="color:var(--text-muted);font-family:Nunito">Откроется в раунде 3</div></div>'}
+    ${round >= 4 ? `<div class="modal-card">
+      <div class="modal-card-type">Факт из жизни</div>
+      <div class="modal-card-value">${p.fact}</div>
+    </div>` : '<div class="modal-card" style="opacity:0.4"><div class="modal-card-type">Факт из жизни</div><div class="modal-card-value" style="color:var(--text-muted);font-family:Nunito">Откроется в раунде 4</div></div>'}
+    <div class="modal-card action-card">
+      <div class="modal-card-type">Карта действия</div>
+      <div class="modal-card-value">${p.action.name}</div>
+      <div class="modal-card-desc">${p.action.desc}</div>
+    </div>
+    <div class="modal-card opp-card">
+      <div class="modal-card-type">Карта возможности</div>
+      <div class="modal-card-value">${p.opportunity.name}</div>
+      <div class="modal-card-desc">${p.opportunity.desc}</div>
+    </div>
+    <div class="modal-card status-card">
+      <div class="modal-card-type">Статус</div>
+      <div class="modal-card-value">${st.name}</div>
+      <div class="modal-card-desc">${st.desc}</div>
+    </div>`;
+
+  document.getElementById('modalCards').innerHTML = cardsHTML;
+  document.getElementById('playerModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('playerModal').classList.remove('open');
+}
+
+document.getElementById('playerModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ══════════════════════════════════════
+// TIMER
+// ══════════════════════════════════════
+
+function updateTimerDisplay() {
+  const m = Math.floor(state.timerSeconds / 60).toString().padStart(2, '0');
+  const s = (state.timerSeconds % 60).toString().padStart(2, '0');
+  const display = document.getElementById('timerDisplay');
+  display.textContent = `${m}:${s}`;
+  display.classList.remove('warning', 'danger');
+  if (state.timerSeconds <= 10) display.classList.add('danger');
+  else if (state.timerSeconds <= 30) display.classList.add('warning');
+}
+
+function setTimer(seconds) {
+  clearInterval(state.timerInterval);
+  state.timerRunning = false;
+  state.timerSeconds = seconds;
+  updateTimerDisplay();
+}
+
+function setCustomTimer() {
+  const m = parseInt(document.getElementById('customMinutes').value) || 0;
+  const s = parseInt(document.getElementById('customSeconds').value) || 0;
+  setTimer(m * 60 + s);
+}
+
+function startTimer() {
+  if (state.timerRunning) return;
+  state.timerRunning = true;
+  state.timerInterval = setInterval(() => {
+    if (state.timerSeconds <= 0) {
+      clearInterval(state.timerInterval);
+      state.timerRunning = false;
+      return;
+    }
+    state.timerSeconds--;
+    updateTimerDisplay();
+  }, 1000);
+}
+
+function pauseTimer() {
+  clearInterval(state.timerInterval);
+  state.timerRunning = false;
+}
+
+function resetTimer() {
+  clearInterval(state.timerInterval);
+  state.timerRunning = false;
+  updateTimerDisplay();
+}
+
+// ══════════════════════════════════════
+// TABS
+// ══════════════════════════════════════
+
+function setStage(name) {
+  ['game','links','voting','cards'].forEach(s => {
+    const el = document.getElementById('stage-' + s);
+    const tab = document.getElementById('tab-' + s);
+    if (el) el.style.display = s === name ? (s === 'game' ? 'grid' : 'block') : 'none';
+    if (tab) tab.classList.toggle('active', s === name);
+  });
+}
+
+// ══════════════════════════════════════
+// COPY LINK
+// ══════════════════════════════════════
+
+function copyLink(btn, url) {
+  navigator.clipboard.writeText(url).then(() => {
+    btn.textContent = '✓ Скопировано';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Копировать'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// ══════════════════════════════════════
+// SCREEN SWITCHER
+// ══════════════════════════════════════
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ══════════════════════════════════════
+// PLAYER VIEW (from URL)
+// ══════════════════════════════════════
+
+function loadPlayerView() {
+  const params = new URLSearchParams(window.location.search);
+  const data = params.get('player');
+  if (!data) return false;
+  const p = decodePlayerData(data);
+  if (!p) return false;
+
+  showScreen('playerView');
+  document.getElementById('pvName').textContent = p.name;
+
+  const st = STATUSES[p.statusIndex] || STATUSES[0];
+
+  const cards = [
+    {type: 'Профессия', value: p.profession, desc: 'Используй в связке с картой действия для лучшего эффекта.', highlight: '', unlock: 1},
+    {type: 'Биология', value: p.biology, desc: 'Может работать в связке с идеологией и принципами ЖА.', highlight: '', unlock: 2},
+    {type: 'Особенности характера', value: p.feature, desc: 'Напрямую влияет на взаимодействие с другими картами. Учитывается твой статус.', highlight: '', unlock: 3},
+    {type: 'Факт из жизни', value: p.fact, desc: 'Дополнительная черта твоего персонажа.', highlight: '', unlock: 4},
+    {type: 'Карта действия', value: p.action.name, desc: p.action.desc, highlight: 'action-highlight', unlock: 0},
+    {type: 'Карта возможности', value: p.opportunity.name, desc: p.opportunity.desc + ' Может быть использована в любой момент игры.', highlight: 'opp-highlight', unlock: 0},
+    {type: 'Статус', value: st.name, desc: st.desc, highlight: 'status-highlight', unlock: 0},
+  ];
+
+  document.getElementById('pvCards').innerHTML = cards.map(c => `
+    <div class="player-card ${c.highlight} animate-in">
+      <div class="player-card-type">${c.type}</div>
+      <div class="player-card-value">${c.value}</div>
+      <div class="player-card-desc">${c.desc}</div>
+      ${c.unlock > 1 ? `<span class="round-unlock ${c.unlock <= 1 ? 'unlocked-now' : ''}">Открывается в раунде ${c.unlock}</span>` : ''}
+    </div>
+  `).join('');
+
+  return true;
+}
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+
+if (!loadPlayerView()) {
+  showScreen('setup');
+}
+
+updateTimerDisplay();
+</script>
+</body>
+</html>
